@@ -71,11 +71,14 @@ func TestCafeCount(t *testing.T) {
 
 		handler.ServeHTTP(response, req)
 		require.Equal(t, http.StatusOK, response.Code)
+
 		var actualCount int
-		if response.Body.String() == "" {
+		body := strings.TrimSpace(response.Body.String())
+
+		if body == "" {
 			actualCount = 0
 		} else {
-			actualCount = len(strings.Split(response.Body.String(), ","))
+			actualCount = len(strings.Split(body, ","))
 		}
 		assert.Equal(t, v.res, actualCount)
 	}
@@ -100,12 +103,27 @@ func TestCafeSearch(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		require.Equal(t, http.StatusOK, response.Code)
+
 		var actualCount int
-		if response.Body.String() == "" {
+		var cafes []string
+
+		body := strings.TrimSpace(response.Body.String())
+
+		if body == "" {
 			actualCount = 0
 		} else {
-			actualCount = len(strings.Split(response.Body.String(), ","))
+			cafes = strings.Split(body, ",")
+			actualCount = len(cafes)
 		}
 		assert.Equal(t, v.res, actualCount)
+
+		//Блок проверки наличия искомого слова в названиях кафе
+		search := req.FormValue("search")
+
+		for _, cafe := range cafes {
+
+			assert.True(t, strings.Contains(strings.ToLower(cafe), strings.ToLower(search)))
+
+		}
 	}
 }
